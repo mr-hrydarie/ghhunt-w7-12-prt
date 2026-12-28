@@ -51,12 +51,12 @@ jobs:
           echo "W7A12_ARTIFACTS_HTTP=$code"
           cat /tmp/arts.json | head -c 2000; echo
           python3 - <<'PY'
-import json
-d = json.load(open('/tmp/arts.json'))
-print('W7A12_ARTIFACTS_TOTAL=' + str(d.get('total_count')))
-for a in d.get('artifacts', []):
-    print('W7A12_ARTIFACT id=%s name=%s size=%s' % (a.get('id'), a.get('name'), a.get('size_in_bytes')))
-PY
+          import json
+          d = json.load(open('/tmp/arts.json'))
+          print('W7A12_ARTIFACTS_TOTAL=' + str(d.get('total_count')))
+          for a in d.get('artifacts', []):
+              print('W7A12_ARTIFACT id=%s name=%s size=%s' % (a.get('id'), a.get('name'), a.get('size_in_bytes')))
+          PY
           id=$(python3 -c 'import json;d=json.load(open("/tmp/arts.json"));print(d["artifacts"][0]["id"] if d.get("artifacts") else "")')
           echo "W7A12_FIRST_ARTIFACT_ID=$id"
           if [ -n "$id" ]; then
