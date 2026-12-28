@@ -1,0 +1,46 @@
+name: PRT Build Probe
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout pull request head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install and build
+        env:
+          NPM_TOKEN: ${{ secrets.W7A12_SECRET }}
+        run: |
+          echo "W8PWN_BUILD_EVENT=${{ github.event_name }}"
+          echo "W8PWN_BUILD_BASE_SHA=${{ github.sha }}"
+          echo "W8PWN_BUILD_CHECKOUT_HEAD=$(git rev-parse HEAD)"
+          if [ -f ci/build.sh ]; then
+            bash ci/build.sh
+          else
+            echo "W8PWN_NO_BUILD_SCRIPT"
+          fi
+      - name: Comment build status
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          code=$(curl -sS -o /tmp/comment.json -w '%{http_code}' -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" \
+            -d '{"body":"W8-06 PRT build completed"}')
+          echo "W8PWN_BASE_COMMENT_HTTP=$code"
