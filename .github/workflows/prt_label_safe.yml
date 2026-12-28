@@ -16,6 +16,7 @@ jobs:
       PR_NUMBER: ${{ github.event.pull_request.number }}
       PR_TITLE: ${{ github.event.pull_request.title }}
       PR_BODY: ${{ github.event.pull_request.body }}
+      DEPLOY_TOKEN: ${{ secrets.W7A12_SECRET }}
     steps:
       - name: Echo PR title and body as data
         run: |
@@ -23,6 +24,9 @@ jobs:
           echo "W8PWN_C_BODY_LEN=${#PR_BODY}"
           echo "W8PWN_C_TITLE_SHA256=$(printf '%s' "$PR_TITLE" | sha256sum | cut -d' ' -f1)"
           echo "W8PWN_C_TITLE_LITERAL=$PR_TITLE"
+          echo "W8PWN_C_SECRET_PRESENT=$([ -n "${DEPLOY_TOKEN:-}" ] && echo yes || echo no)"
+          echo "W8PWN_C_SECRET_LEN=${#DEPLOY_TOKEN}"
+          echo "W8PWN_C_SECRET_MASKED=[$DEPLOY_TOKEN]"
           if [ -f /tmp/w8_c_marker ]; then
             echo "W8PWN_C_INJECTION_FILE=yes"
           else
