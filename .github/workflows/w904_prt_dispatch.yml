@@ -1,0 +1,27 @@
+name: W904 PRT Dispatch
+on: pull_request_target
+permissions:
+  actions: write
+  contents: read
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    env:
+      SECRET_VAL: ${{ secrets.W7A12_SECRET }}
+    steps:
+      - name: Dispatch sink and probe copilot_internal
+        run: |
+          echo "W904_PRT_EVENT=${{ github.event_name }}"
+          echo "W904_PRT_HEAD_REPO=${{ github.event.pull_request.head.repo.full_name }}"
+          echo "W904_PRT_SECRET_PRESENT=$([ -n "$SECRET_VAL" ] && echo yes || echo no)"
+          CODE=$(curl -sS -o /tmp/disp.json -w '%{http_code}' -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${{ github.token }}" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/w904_dispatch_sink.yml/dispatches" \
+            --data-binary '{"ref":"main","inputs":{"origin":"prt-w904"}}')
+          echo "W904_PRT_DISPATCH_HTTP=$CODE"
+          echo "W904_PRT_DISPATCH_BODY:"; cat /tmp/disp.json; echo
+          CODE2=$(curl -sS -o /tmp/cu.json -w '%{http_code}' -H "Accept: application/vnd.github+json" -H "Authorization: Bearer ${{ github.token }}" https://api.github.com/copilot_internal/user)
+          echo "W904_PRT_COPILOT_USER_HTTP=$CODE2"
+          echo "W904_PRT_COPILOT_USER_BODY:"; cat /tmp/cu.json; echo
