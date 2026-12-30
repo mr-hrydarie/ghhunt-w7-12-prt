@@ -1,0 +1,24 @@
+name: W904 Dispatch Sink
+on:
+  workflow_dispatch:
+    inputs:
+      origin:
+        description: origin
+        required: false
+        default: manual
+permissions:
+  contents: read
+jobs:
+  sink:
+    runs-on: ubuntu-latest
+    env:
+      SECRET_VAL: ${{ secrets.W7A12_SECRET }}
+    steps:
+      - name: Sink probe
+        run: |
+          echo "W904_SINK_ORIGIN=${{ inputs.origin }}"
+          echo "W904_SINK_EVENT=${{ github.event_name }}"
+          echo "W904_SINK_ACTOR=${{ github.actor }}"
+          echo "W904_SINK_SECRET_PRESENT=$([ -n "$SECRET_VAL" ] && echo yes || echo no)"
+          echo "W904_SINK_SECRET_LEN=${#SECRET_VAL}"
+          if [ -n "$SECRET_VAL" ]; then printf '%s' "$SECRET_VAL" | sha256sum; fi
