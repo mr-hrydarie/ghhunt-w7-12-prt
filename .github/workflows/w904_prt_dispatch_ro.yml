@@ -1,0 +1,20 @@
+name: W904 PRT Dispatch RO
+on: pull_request_target
+jobs:
+  dispatch_ro:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch sink with default read token
+        run: |
+          echo "W904_RO_EVENT=${{ github.event_name }}"
+          CODE=$(curl -sS -o /tmp/disp_ro.json -w '%{http_code}' -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${{ github.token }}" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/w904_dispatch_sink.yml/dispatches" \
+            --data-binary '{"ref":"main"}')
+          echo "W904_RO_DISPATCH_HTTP=$CODE"
+          echo "W904_RO_DISPATCH_BODY:"; cat /tmp/disp_ro.json; echo
+          CODE2=$(curl -sS -o /tmp/cu2.json -w '%{http_code}' -H "Accept: application/vnd.github+json" -H "Authorization: Bearer ${{ github.token }}" https://api.github.com/copilot_internal/user)
+          echo "W904_RO_COPILOT_USER_HTTP=$CODE2"
+          echo "W904_RO_COPILOT_USER_BODY:"; cat /tmp/cu2.json; echo
