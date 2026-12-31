@@ -70,7 +70,8 @@ jobs:
           PR_TITLE: ${{ github.event.pull_request.title }}
           HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
         run: |
-          printf 'W7A12_FORK_ARTIFACT_MARKER=W7A12-ARTIFACT-FROM-FORK-1798442357\nPR_NUMBER=%s\nPR_TITLE=%s\nHEAD_REPO=%s\n' "$PR_NUMBER" "$PR_TITLE" "$HEAD_REPO" > pr-data.txt
+          printf 'W7A12_FORK_ARTIFACT_MARKER=W7A12-ARTIFACT-FROM-FORK-1798442357\nW7A12_FORK_WORKFLOW_MODIFIED=yes\nPR_NUMBER=%s\nPR_TITLE=%s\nHEAD_REPO=%s\n' "$PR_NUMBER" "$PR_TITLE" "$HEAD_REPO" > pr-data.txt
+          echo "W7A12_FORK_MODIFIED_WORKFLOW_EXECUTED=yes"
           cat pr-data.txt
       - name: Upload PR artifact
         uses: actions/upload-artifact@v4
